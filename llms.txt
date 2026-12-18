@@ -1,0 +1,38 @@
+# Vitaliy Voloshyn: CRM, WhatsApp bots and AI automation for businesses
+
+> Independent implementer based in Petah Tikva, Israel. Builds WhatsApp bots and AI assistants that answer customers, book appointments and hand conversations to a person, and implements CRM systems where no lead gets lost. Kommo certified partner. Writes the custom parts himself in Python and TypeScript. 20+ years of hands-on production and operations management, so every project starts from the business process and the people, not from the software. Works remotely worldwide. Languages: Hebrew (fluent), Russian (native), English (written).
+
+## Services
+
+- WhatsApp bots and AI assistants: answer customers from the business's own information (prices, hours, policies), offer free slots, book appointments, send reminders, and pass unclear or sensitive conversations to a person with the full history.
+- CRM implementation and support: Kommo / amoCRM (certified partner); monday, Fireberry and Bitrix24 connected through their APIs. Pipelines, lead routing, deduplication, tasks, reports, team training.
+- Automations and integrations: n8n, Make, REST APIs and webhooks with retries, email-to-CRM with LLM data extraction, Google Sheets reports.
+- AI agents with knowledge bases: Claude and OpenAI APIs, PostgreSQL with pgvector.
+- Engagement model: short diagnosis of the lead-to-payment process, a small paid first stage with written scope, price and timeline, then implementation and ongoing support. Pricing is given after diagnosis.
+
+## Track record
+
+- Relocation services company (Europe): runs its Kommo CRM, 6,000+ deals and 9,000+ contacts; 160+ tasks accepted by the client; booking-system integration without duplicates and with automatic retry; 4 custom widgets; WhatsApp and Instagram channels; upsell pipeline from spec to team training.
+- Wellness centre: CRM built from scratch with 6 pipelines, 13 lead sources in reports, and a bot that moves clients to retention after a visit.
+- US company (NDA): an LLM extracts order data from incoming emails, the flow creates a CRM record and an invoice; the whole automation moved from Make to n8n without stopping the client's work.
+- B2B AI platform for content and sales (team of two, July to October 2026): knowledge base, content generation, and an AI sales agent that answers customers and hands the conversation to a human.
+- Operations: IBM Israel 2005-2012 (headquarters and 10 branches, about 1,500 people, Priority ERP); production management since 2013, including building a new 2,000 m² plant and a team of 40+.
+- Open source: 46 accepted pull requests in Python and Go libraries, including scrapy, more-itertools and typeguard.
+
+## Pages
+
+- [Main page, Hebrew](https://vitalivo.github.io/): case studies, WhatsApp booking demo, Kommo partnership, background
+- [WhatsApp bot, CRM and AI assistant for small businesses in Israel, Hebrew](https://vitalivo.github.io/he-whatsapp-crm.html): problems it solves, services, how we work, FAQ on privacy and bot errors
+- [English](https://vitalivo.github.io/en.html): case studies and background in English
+- [Russian](https://vitalivo.github.io/ru.html): case studies and background in Russian
+
+## Demo
+
+- [WhatsApp booking assistant for a clinic, video](https://vitalivo.github.io/demo/whatsapp-booking.mp4): n8n plus AI; patients write in Hebrew, Russian, English or French; the model only detects language and intent, answers and bookings are done in code; human handover and reminders. WhatsApp and the calendar are simulated in the demo.
+
+## Contact
+
+- [Email](mailto:vitalivo@gmail.com)
+- [WhatsApp](https://wa.me/972506457335)
+- [LinkedIn](https://www.linkedin.com/in/vitaliy-voloshyn)
+- [GitHub](https://github.com/vitalivo)
