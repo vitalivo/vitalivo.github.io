@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сколько заказов и оплат не доходит до вашей CRM</title>
+<meta name="description" content="Сверка заказов и оплат между платформой и CRM. Живой пример: GetCourse и amoCRM, где потерялись платежи и заказ, хотя система не показала ошибок.">
+<link rel="stylesheet" href="style.css"><style>
+figure{margin:12px 0;border:1px solid #d6e2dc;border-radius:8px;overflow:hidden;background:#fff}figcaption{padding:7px 12px;font-size:14.5px;font-weight:bold;background:#eef6f1}
+figure img{display:block;width:100%}.bad figcaption{background:#fdecea;color:#9c2418}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two figure{margin:0}.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #d6e2dc}th{font-size:13px;color:#57606a}
+.no{color:#9c2418}.yes{color:#17683a}@media(max-width:640px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="wrap">
+<div class="lang"><a href="ru.html">Все кейсы</a></div>
+<h1>Сколько заказов и оплат не доходит до вашей CRM</h1>
+<p class="lead">Сравниваю две ваши системы по номерам заказов и отдаю список того, что потерялось по дороге. Ниже живой пример: GetCourse и amoCRM.</p>
+<div class="contacts"><a href="https://t.me/vitalivo">Telegram @vitalivo</a><a href="https://wa.me/972506457335">WhatsApp +972 50-645-7335</a><a href="mailto:vitalivo@gmail.com">vitalivo@gmail.com</a></div>
+</div></header>
+<div class="wrap">
+
+<h2>Живой пример</h2>
+<div class="card"><p>26 декабря 2026 собрал связку GetCourse, Vakas-tools и amoCRM на пробных аккаунтах: курс за 30 000 руб. с оплатой частями и три обычных процесса. Ученики придуманные, системы и потери настоящие.</p>
+<h3>1. Второй платёж не дошёл</h3>
+<p>Ученик внёс 10 000 и ещё 10 000. В amoCRM через 14 минут по-прежнему был только первый платёж.</p>
+<figure><figcaption>GetCourse: два платежа, 20 000</figcaption><img src="sverka/gc-2.png" alt="GetCourse, два полученных платежа по 10 000 руб."></figure>
+<div class="two"><figure class="bad"><figcaption>amoCRM до починки: 10 000</figcaption><img src="sverka/amo-do.png" alt="amoCRM, оплачено 10 000"></figure><figure><figcaption>amoCRM после: 20 000</figcaption><img src="sverka/amo-posle.png" alt="amoCRM, оплачено 20 000"></figure></div>
+<p class="res">Причина: процесс берёт заказ один раз. При втором платеже статус не меняется, поэтому заказ повторно не уходит.</p></div>
+
+<div class="card"><h3>2. Третий платёж не дошёл уже после починки</h3>
+<p>Проверил собственную правку на другом заказе. Два платежа по 7 500 прошли, третий через 16 минут не появился. Заказ, созданный позже, за это время дошёл, то есть связка работала.</p>
+<div class="two"><figure><figcaption>GetCourse: три платежа, 22 500</figcaption><img src="sverka/gc-3.png" alt="GetCourse, три полученных платежа по 7 500 руб."></figure><figure class="bad"><figcaption>amoCRM: 15 000</figcaption><img src="sverka/amo-0005.png" alt="amoCRM, оплачено 15 000"></figure></div>
+<p class="res">Причина: на каждый следующий платёж нужен свой процесс. Без сверки такой пропуск незаметен.</p></div>
+
+<div class="card"><h3>3. Заказа нет в CRM совсем</h3>
+<p>Заказ через несколько секунд сменил статус с нового на ожидание оплаты. Процесс искал только новые и пропустил его. После правки заказ дошёл сам через 18 минут.</p>
+<p class="res">GetCourse ошибок не показал: все созданные задачи отмечены выполненными.</p></div>
+
+<h2>Что показала сверка</h2>
+<div class="card tbl"><table><tr><th>Заказ</th><th>Оплачено, GetCourse</th><th>Оплачено, amoCRM</th><th>До починки</th><th>После</th></tr>
+<tr><td>0001</td><td>20 000</td><td>10 000</td><td class="no">отстаёт на 10 000</td><td class="yes">сошлось</td></tr>
+<tr><td>0002</td><td>0</td><td>нет сделки</td><td class="no">сделки нет</td><td class="yes">сошлось</td></tr>
+<tr><td>0003</td><td>0</td><td>0</td><td class="yes">сошлось</td><td class="yes">сошлось</td></tr></table></div>
+
+<h2>Как это проходит у вас</h2>
+<div class="card"><ul>
+<li><b>От вас:</b> выгрузка заказов и выгрузка сделок. Достаточно номера, статуса и сумм, имена и телефоны не нужны.</li>
+<li><b>Что делаю:</b> настраиваю сверку под ваши поля и сравниваю. Она только читает и ничего не меняет.</li>
+<li><b>Что получаете:</b> номера заказов, которые не дошли или отстали по сумме, причины и порядок исправлений. Чтобы найти причины, понадобится доступ к настройкам связки.</li>
+<li><b>Исправления</b> отдельно, после того как вы посмотрите список. Делать их можно со мной или своими силами.</li>
+</ul></div>
+<div class="card"><h3>Чего этот пример не показывает</h3>
+<p>Вебинары, регистрации, рассрочки банков и дубли из-за разных адресов почты здесь не проверял. С другими системами, например Битрикс24, сверку нужно настраивать заново.</p></div>
+<footer>Виталий Волошин. Внедряю и сопровождаю amoCRM и Kommo, сертифицированный партнёр Kommo. Другие работы: <a href="ru.html">кейсы</a>.</footer>
+</div></body></html>

@@ -17,7 +17,7 @@
 - US company (NDA): an LLM extracts order data from incoming emails, the flow creates a CRM record and an invoice; the whole automation moved from Make to n8n without stopping the client's work.
 - B2B AI platform for content and sales (team of two, July to October 2026): knowledge base, content generation, and an AI sales agent that answers customers and hands the conversation to a human.
 - Operations: IBM Israel 2005-2012 (headquarters and 10 branches, about 1,500 people, Priority ERP); production management since 2013, including building a new 2,000 m² plant and a team of 40+.
-- Open source: 46 accepted pull requests in Python and Go libraries, including scrapy, more-itertools and typeguard.
+- Open source: 46 accepted pull requests in Python and Go libraries, including more-itertools and typeguard.
 
 ## Pages
 
@@ -25,6 +25,7 @@
 - [WhatsApp bot, CRM and AI assistant for small businesses in Israel, Hebrew](https://vitalivo.github.io/he-whatsapp-crm.html): problems it solves, services, how we work, FAQ on privacy and bot errors
 - [English](https://vitalivo.github.io/en.html): case studies and background in English
 - [Russian](https://vitalivo.github.io/ru.html): case studies and background in Russian
+- [Order and payment reconciliation, Russian](https://vitalivo.github.io/sverka.html): live example of payments and an order lost between GetCourse and amoCRM, and how comparing the two systems finds them
 
 ## Demo
 

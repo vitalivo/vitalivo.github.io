@@ -2,7 +2,7 @@
 .wrap{max-width:860px;margin:0 auto;padding:28px 20px 40px}
 header{background:#24503c;color:#fff;padding:26px 0}header .wrap{padding-top:0;padding-bottom:0}
 h1{margin:0 0 6px;font-size:28px}.lead{font-size:16px;opacity:.95;margin:0 0 12px}
-.contacts a{color:#fff;margin-inline-end:16px;white-space:nowrap}.lang{float:inline-end;color:#cfe6da}
+.contacts{display:flex;flex-wrap:wrap}.contacts a{color:#fff;margin-inline-end:16px;white-space:nowrap}.lang{float:inline-end;color:#cfe6da}
 .lang a{color:#cfe6da}
 h2{color:#24503c;font-size:20px;margin:30px 0 10px}
 .card{background:#fff;border:1px solid #d6e2dc;border-radius:10px;padding:16px 20px;margin:12px 0}
