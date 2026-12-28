@@ -16,3 +16,4 @@ footer{color:#57606a;font-size:13px;margin-top:30px}
 @media print{body{background:#fff}.card,.fact{break-inside:avoid}}
 
 .partner{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.partner img{width:220px;height:auto}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;max-width:640px}.shots.wide{grid-template-columns:3.1fr 1fr;max-width:none;align-items:start}.shots img{width:100%;height:auto;border:1px solid #d6e2dc;border-radius:8px}
