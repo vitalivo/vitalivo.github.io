@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Driver application, working example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14231d;--soft:#5b6b64;--line:#d5ddd8;--bg:#eef2ef;--card:#fff;--sign:#0a6648;--sign-d:#074c36;--mist:#e2f0ea;--amber:#8a5300;--amber-bg:#fff0d2;--red:#a5271b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Overpass,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+header{background:var(--sign);color:#fff;padding:18px 20px}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:clamp(20px,3vw,27px);line-height:1.2;font-weight:800;text-wrap:balance}
+header p{margin:6px 0 0;max-width:70ch;opacity:.92;font-size:16px}
+main{max-width:1180px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:24px;align-items:start}
+.tabs{display:none}
+.cap{font-weight:600;font-size:15px;color:var(--soft);margin:0 0 8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.langs{display:flex;border-bottom:1px solid var(--line)}
+.langs button{flex:1;border:0;background:none;padding:12px 4px;min-height:46px;cursor:pointer;font-size:15px;color:var(--soft)}
+.langs button[aria-pressed=true]{color:var(--sign);font-weight:800;box-shadow:inset 0 -3px var(--sign)}
+.body{padding:20px}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}.road i{height:6px;border-radius:3px;background:var(--line)}.road i.on{background:var(--sign)}
+h2{margin:0 0 4px;font-size:22px;line-height:1.25;font-weight:800}
+.hint{margin:0 0 16px;color:var(--soft);font-size:15px}
+label.f{display:block;margin:0 0 14px;font-weight:600;font-size:15px}
+label.f input,label.f textarea{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #a9b7b0;border-radius:9px;background:#fff;font-weight:400;font-size:17px;min-height:48px}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:block;border:1px solid #a9b7b0;border-radius:9px;padding:11px 14px;font-size:16px}
+.opts input:checked+span{background:var(--sign);border-color:var(--sign);color:#fff;font-weight:600}
+.opts input:focus-visible+span,button:focus-visible,label.f input:focus-visible,label.f textarea:focus-visible,.ph:focus-within{outline:3px solid #4aa3ff;outline-offset:2px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ph{position:relative;border:2px dashed #a9b7b0;border-radius:11px;aspect-ratio:1.586;display:grid;place-items:center;text-align:center;padding:10px;font-weight:600;font-size:15px;overflow:hidden;cursor:pointer;background:#fafcfb}
+.ph.ok{border-style:solid;border-color:var(--sign)}.ph input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.link{background:none;border:0;color:var(--sign);text-decoration:underline;cursor:pointer;padding:8px 0;font-size:15px;text-align:left}
+.nav{display:flex;gap:10px;margin-top:8px}.btn{border:0;border-radius:10px;padding:13px 20px;min-height:50px;font-weight:800;cursor:pointer;background:var(--sign);color:#fff}.btn:hover{background:var(--sign-d)}.nav .btn{flex:1}
+.btn.alt{background:#fff;color:var(--sign);border:1px solid var(--sign);flex:0 0 auto!important}.btn.alt:hover{background:var(--mist)}
+.btn.sm{min-height:44px;padding:9px 14px;font-size:15px}
+.err{color:var(--red);font-weight:600;margin:0 0 10px;font-size:15px}
+dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}dt{color:var(--soft)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.done{background:var(--mist);border-radius:11px;padding:16px;margin-bottom:14px}
+.desk-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}.desk-head h2{margin:0}
+.mini{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.mini button{border:0;background:#fff;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px}.mini button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
+.row{padding:16px 18px;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row.new{background:var(--mist)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.top b{font-size:18px}
+.st{font-size:14px;font-weight:600;border-radius:6px;padding:3px 9px;background:var(--mist);color:var(--sign-d);white-space:nowrap}.st.w{background:var(--amber-bg);color:var(--amber)}
+.row p{margin:5px 0 0;font-size:16px}.row .miss{color:var(--amber);font-weight:600}.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumbs{display:flex;gap:8px;margin-top:9px}.thumbs img{width:104px;aspect-ratio:1.586;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.note{font-size:15px;color:var(--soft);margin:12px 2px 0}
+.by{padding:4px 20px 28px;font-size:15px;color:var(--soft)}.by a{color:var(--sign)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:13px 18px;max-width:min(92vw,520px);font-size:16px;box-shadow:0 6px 24px #0004}
+.toast[hidden]{display:none}
+@media(max-width:860px){main{display:block;padding:14px}.tabs{display:flex;gap:8px;padding:14px 14px 0;max-width:1180px;margin:0 auto}.tabs button{flex:1;border:1px solid var(--sign);background:#fff;color:var(--sign);border-radius:10px;min-height:48px;font-weight:600;cursor:pointer;padding:6px}.tabs button[aria-pressed=true]{background:var(--sign);color:#fff}section.off{display:none}.cap{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="h1"></h1><p id="sub"></p></div></header>
+<div class="tabs"><button id="t1" aria-pressed="true"></button><button id="t2" aria-pressed="false"></button></div>
+<main>
+<section id="sec1"><p class="cap" id="cap1"></p><div class="panel"><div class="langs" id="langs" role="group" aria-label="Language"></div><form class="body" id="form" novalidate></form></div></section>
+<section id="sec2" class="off"><p class="cap" id="cap2"></p><div class="panel"><div class="desk-head"><h2 id="deskT"></h2><div class="mini" id="dl" role="group" aria-label="Recruiter language"></div></div><div id="desk"></div></div><p class="note" id="note"></p><button class="link" id="reset" type="button"></button></section>
+</main>
+<footer class="wrap by"><span id="by"></span> <a href="https://vitalivo.dev/">vitalivo.dev</a></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const L={
+en:{n:'English',c:'Contacts',ch:'Two minutes from your phone. You can stop and come back later.',first:'First name',last:'Last name',phone:'Phone',email:'Email (optional)',save:'Your progress is saved. We may text you a link to finish.',x:'Experience',xh:'No experience is fine too.',exp:'Driving experience',pos:'Position',cls:'License',ph:'CDL photos',phh:'Take a photo with your phone. No Word forms and no scanner.',front:'Front side',back:'Back side',later:'I will add photos later',rev:'Check and send',revh:'Everything goes to the recruiter in one card.',msg:'Message (optional)',next:'Next',prev:'Back',send:'Send application',need:'Please fill in first name, last name and phone.',need2:'Please choose one answer in each line.',ok:'Application sent',okh:'The recruiter already sees it. You will get a text when the status changes.',stat:'Status',again:'Add missing photos',missing:'Still missing',none:'nothing, all set',sample:'Use a sample picture'},
+ru:{n:'Русский',c:'Контакты',ch:'Две минуты с телефона. Можно прерваться и вернуться позже.',first:'Имя',last:'Фамилия',phone:'Телефон',email:'Почта (необязательно)',save:'Анкета сохраняется сама. Мы можем прислать СМС со ссылкой, чтобы её закончить.',x:'Опыт',xh:'Без опыта тоже можно.',exp:'Стаж вождения',pos:'Позиция',cls:'Права',ph:'Фото прав CDL',phh:'Сфотографируйте телефоном. Бланк Word и сканер не нужны.',front:'Лицевая сторона',back:'Обратная сторона',later:'Добавлю фото позже',rev:'Проверка и отправка',revh:'Рекрутер получит всё одной карточкой.',msg:'Сообщение (необязательно)',next:'Дальше',prev:'Назад',send:'Отправить анкету',need:'Заполните имя, фамилию и телефон.',need2:'Выберите один ответ в каждой строке.',ok:'Анкета отправлена',okh:'Рекрутер её уже видит. Когда статус изменится, придёт СМС.',stat:'Статус',again:'Добавить фото',missing:'Не хватает',none:'ничего, всё есть',sample:'Вставить пример картинки'},
+uk:{n:'Українська',c:'Контакти',ch:'Дві хвилини з телефону. Можна перерватися і повернутися пізніше.',first:"Ім'я",last:'Прізвище',phone:'Телефон',email:"Пошта (необов'язково)",save:'Анкета зберігається сама. Ми можемо надіслати СМС з посиланням, щоб її завершити.',x:'Досвід',xh:'Без досвіду теж можна.',exp:'Стаж водіння',pos:'Позиція',cls:'Права',ph:'Фото прав CDL',phh:'Сфотографуйте телефоном. Бланк Word і сканер не потрібні.',front:'Лицьовий бік',back:'Зворотний бік',later:'Додам фото пізніше',rev:'Перевірка і відправлення',revh:'Рекрутер отримає все однією карткою.',msg:"Повідомлення (необов'язково)",next:'Далі',prev:'Назад',send:'Надіслати анкету',need:"Заповніть ім'я, прізвище і телефон.",need2:'Оберіть одну відповідь у кожному рядку.',ok:'Анкету надіслано',okh:'Рекрутер її вже бачить. Коли статус зміниться, прийде СМС.',stat:'Статус',again:'Додати фото',missing:'Бракує',none:'нічого, усе є',sample:'Вставити приклад зображення'},
+ro:{n:'Română',c:'Contact',ch:'Două minute de pe telefon. Poți întrerupe și reveni mai târziu.',first:'Prenume',last:'Nume',phone:'Telefon',email:'Email (opțional)',save:'Datele se salvează automat. Îți putem trimite un SMS cu linkul pentru a termina.',x:'Experiență',xh:'Se poate și fără experiență.',exp:'Experiență la volan',pos:'Poziție',cls:'Permis',ph:'Fotografii CDL',phh:'Fotografiază cu telefonul. Fără formulare Word și fără scaner.',front:'Față',back:'Verso',later:'Adaug fotografiile mai târziu',rev:'Verifică și trimite',revh:'Recrutorul primește totul într-o singură fișă.',msg:'Mesaj (opțional)',next:'Înainte',prev:'Înapoi',send:'Trimite cererea',need:'Completează prenumele, numele și telefonul.',need2:'Alege un răspuns pe fiecare rând.',ok:'Cererea a fost trimisă',okh:'Recrutorul o vede deja. Vei primi un SMS când se schimbă statusul.',stat:'Status',again:'Adaugă fotografiile',missing:'Lipsește',none:'nimic, totul este complet',sample:'Folosește o imagine de probă'}};
+const V={exp:{e0:['No experience','Без опыта','Без досвіду','Fără experiență'],e1:['Under 1 year','До года','До року','Sub 1 an'],e2:['1-2 years','1-2 года','1-2 роки','1-2 ani'],e3:['2+ years','2+ года','2+ роки','2+ ani']},
+pos:{p1:['Company driver','Водитель компании','Водій компанії','Șofer al companiei'],p2:['Owner operator','Owner operator','Owner operator','Owner operator'],p3:['Trainee','Ученик','Учень','Începător']},
+cls:{a:['CDL A','CDL A','CDL A','CDL A'],b:['CDL B','CDL B','CDL B','CDL B'],n:['Getting CDL','Получаю CDL','Отримую CDL','Obțin CDL']},
+st:{draft:['Not finished','Не закончена','Не завершена','Neterminată'],new:['New','Новая','Нова','Nouă'],docs:['Waiting for photos','Ждём фото','Чекаємо фото','Așteptăm fotografiile'],call:['Call scheduled','Назначен звонок','Призначено дзвінок','Apel programat'],hired:['Accepted','Принят','Прийнято','Acceptat']}};
+const D={en:{h1:'Driver application that does not lose people',sub:'A working example. Fill in the form as a driver and watch the recruiter desk change. Everything stays in this browser, nothing is sent anywhere.',cap1:'What the driver sees on the phone',cap2:'What the recruiter sees at the same moment',t:'Applications',miss:'Missing',remind:'Text a link to finish',call:'Schedule a call',hire:'Accept',front:'CDL front',back:'CDL back',sent:'In the live version the driver now gets this text: ',txt:'your application is almost done. Finish it here: (link)',note:'The driver writes in one language, the recruiter reads in another. People marked as examples are made up.',reset:'Start over',by:'Built by Vitaliy Voloshyn,',ex:'example',came:'Filled in: '},
+ru:{h1:'Анкета водителя, в которой люди не теряются',sub:'Рабочий пример. Заполните анкету как водитель и смотрите, как меняется стол рекрутера. Всё остаётся в этом браузере, никуда не отправляется.',cap1:'Что видит водитель в телефоне',cap2:'Что в ту же минуту видит рекрутер',t:'Анкеты',miss:'Не хватает',remind:'Отправить СМС со ссылкой',call:'Назначить звонок',hire:'Принять',front:'лицевая сторона CDL',back:'обратная сторона CDL',sent:'В рабочей версии водитель сейчас получит СМС: ',txt:'ваша анкета почти готова. Закончить можно здесь: (ссылка)',note:'Водитель пишет на своём языке, рекрутер читает на своём. Люди с пометкой «пример» вымышлены.',reset:'Начать заново',by:'Разработал Виталий Волошин,',ex:'пример',came:'Язык анкеты: '}};
+const K='anketa_demo_v1',ls=['en','ru','uk','ro'],$=i=>document.getElementById(i);
+const nl=(navigator.language||'en').slice(0,2),l0=['en','ru','uk','ro'].includes(nl)?nl:'en';
+const fresh=()=>({lang:l0,desk:l0==='ru'||l0==='uk'?'ru':'en',step:0,a:{},st:'draft',s:[{first:'Andriy',last:'M.',phone:'+1 555 0101',lang:'uk',exp:'e3',pos:'p1',cls:'a',front:1,st:'docs'},{first:'Sergiu',last:'P.',phone:'+1 555 0102',lang:'ro',exp:'e0',pos:'p3',st:'draft'}]});
+let S;try{S=JSON.parse(localStorage.getItem(K))||fresh()}catch{S=fresh()}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p))a in e&&a!=='list'?e[a]=b:e.setAttribute(a,b);e.append(...k.filter(x=>x!=null));return e};
+const v=(g,k,l)=>k?V[g][k][ls.indexOf(l)]:'';
+let tm;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6500)};
+const miss=(a,d)=>[!a.exp||!a.pos||!a.cls?null:null,!a.front&&a.cls!=='n'?d.front:null,!a.back&&a.cls!=='n'?d.back:null].filter(Boolean);
+function shrink(f,cb){const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,520/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.7))};i.onerror=()=>URL.revokeObjectURL(u);i.src=u}
+function sample(side){const c=document.createElement('canvas');c.width=520;c.height=328;const x=c.getContext('2d');x.fillStyle='#cfe3da';x.fillRect(0,0,520,328);x.fillStyle='#0a6648';x.fillRect(0,0,520,64);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.fillText('SAMPLE CDL, '+side,20,43);x.fillStyle='#8fb5a5';if(side==='FRONT'){x.fillRect(24,90,140,180);[100,140,180,220].forEach(y=>x.fillRect(190,y,290,18))}else{for(let i=0;i<46;i++)x.fillRect(24+i*10,100,i%3?4:7,110);[240,270].forEach(y=>x.fillRect(24,y,460,14))}return c.toDataURL('image/jpeg',.8)}
+function radio(g,t){const a=S.a;return el('fieldset',{},el('legend',{textContent:t}),el('div',{className:'opts'},...Object.keys(V[g]).map(k=>el('label',{},el('input',{type:'radio',name:g,value:k,checked:a[g]===k,onchange:()=>{a[g]=k;save();desk()}}),el('span',{textContent:v(g,k,S.lang)})))))}
+function field(k,t,type,auto){return el('label',{className:'f',textContent:t},el('input',{type,value:S.a[k]||'',autocomplete:auto,name:k,oninput:e=>{S.a[k]=e.target.value;save();desk()}}))}
+function photo(k,t){const has=S.a[k],b=el('label',{className:'ph'+(has?' ok':'')},el('span',{textContent:t}));if(has)b.append(el('img',{src:has,alt:t}));b.append(el('input',{type:'file',accept:'image/*',ariaLabel:t,onchange:e=>{const f=e.target.files[0];if(f)shrink(f,d=>{S.a[k]=d;after();render()})}}));return b}
+const after=()=>{if(S.sent&&['docs','new'].includes(S.st))S.st=miss(S.a,D.en).length?'docs':'new';save()};
+function form(msg){const t=L[S.lang],a=S.a,f=$('form');f.replaceChildren();document.documentElement.lang=S.lang;
+ const road=el('div',{className:'road'},...[0,1,2,3].map(i=>el('i',{className:S.sent||i<=S.step?'on':''})));f.append(road);
+ const head=(h,p)=>f.append(el('h2',{textContent:h}),el('p',{className:'hint',textContent:p}));
+ const photos=()=>f.append(el('div',{className:'photos'},photo('front',t.front),photo('back',t.back)),el('button',{type:'button',className:'link',textContent:t.sample,onclick:()=>{a.front=a.front||sample('FRONT');a.back=a.back||sample('BACK');after();render()}}));
+ if(S.sent){const m=miss(a,{front:t.front,back:t.back});f.append(el('div',{className:'done'},el('h2',{textContent:t.ok}),el('p',{className:'hint',style:'margin:4px 0 0',textContent:t.okh})),el('dl',{},el('dt',{textContent:t.stat}),el('dd',{textContent:v('st',S.st,S.lang)}),el('dt',{textContent:t.missing}),el('dd',{textContent:m.length?m.join(', '):t.none})));if(m.length){f.append(el('h2',{textContent:t.again}));photos()}return}
+ if(S.step===0){head(t.c,t.ch);f.append(field('first',t.first,'text','given-name'),field('last',t.last,'text','family-name'),field('phone',t.phone,'tel','tel'),field('email',t.email,'email','email'),el('p',{className:'hint',textContent:t.save}))}
+ if(S.step===1){head(t.x,t.xh);f.append(radio('exp',t.exp),radio('pos',t.pos),radio('cls',t.cls))}
+ if(S.step===2){head(t.ph,t.phh);photos()}
+ if(S.step===3){head(t.rev,t.revh);const m=miss(a,{front:t.front,back:t.back});f.append(el('dl',{},el('dt',{textContent:t.first}),el('dd',{textContent:a.first+' '+a.last}),el('dt',{textContent:t.phone}),el('dd',{textContent:a.phone}),el('dt',{textContent:t.exp}),el('dd',{textContent:v('exp',a.exp,S.lang)}),el('dt',{textContent:t.pos}),el('dd',{textContent:v('pos',a.pos,S.lang)}),el('dt',{textContent:t.cls}),el('dd',{textContent:v('cls',a.cls,S.lang)}),el('dt',{textContent:t.missing}),el('dd',{textContent:m.length?m.join(', '):t.none})),el('label',{className:'f',textContent:t.msg},el('textarea',{rows:3,value:a.msg||'',oninput:e=>{a.msg=e.target.value;save()}})))}
+ if(msg)f.append(el('p',{className:'err',role:'alert',textContent:msg}));
+ const nx=S.step===3?t.send:S.step===2&&!(a.front&&a.back)?t.later:t.next;
+ f.append(el('div',{className:'nav'},S.step?el('button',{type:'button',className:'btn alt',textContent:t.prev,onclick:()=>{S.step--;save();render()}}):null,el('button',{type:'submit',className:'btn',textContent:nx})))}
+$('form').onsubmit=e=>{e.preventDefault();const t=L[S.lang],a=S.a;if(S.sent)return;
+ if(S.step===0&&!['first','last','phone'].every(k=>(a[k]||'').trim()))return form(t.need);
+ if(S.step===1&&!(a.exp&&a.pos&&a.cls))return form(t.need2);
+ if(S.step===3){S.sent=true;S.st=miss(a,D.en).length?'docs':'new'}else S.step++;save();render()};
+function card(a,st,mine,set){const d=D[S.desk],m=miss(a,d),w=st==='draft'||st==='docs',name=[a.first,a.last].filter(Boolean).join(' ')||a.phone;
+ const facts=[v('exp',a.exp,S.desk),v('pos',a.pos,S.desk),v('cls',a.cls,S.desk)].filter(Boolean).join(', ');
+ const r=el('div',{className:'row'+(mine?' new':'')},el('div',{className:'top'},el('b',{textContent:name+(mine?'':' ('+d.ex+')')}),el('span',{className:'st'+(w?' w':''),textContent:v('st',st,S.desk)})),el('p',{textContent:[a.phone,facts].filter(Boolean).join(', ')}),el('p',{textContent:d.came+L[mine?S.lang:a.lang].n}));
+ if(a.msg)r.append(el('p',{textContent:a.msg}));
+ if(mine&&(a.front||a.back))r.append(el('div',{className:'thumbs'},...['front','back'].filter(k=>a[k]).map(k=>el('img',{src:a[k],alt:d[k]}))));
+ if(m.length&&w)r.append(el('p',{className:'miss',textContent:d.miss+': '+m.join(', ')}));
+ const b=el('div',{className:'acts'});if(w)b.append(el('button',{type:'button',className:'btn sm',textContent:d.remind,onclick:()=>toast(d.sent+(a.first||'')+', '+d.txt)}));if(st==='new'||st==='docs')b.append(el('button',{type:'button',className:'btn sm alt',textContent:d.call,onclick:()=>set('call')}));if(st==='call')b.append(el('button',{type:'button',className:'btn sm',textContent:d.hire,onclick:()=>set('hired')}));r.append(b);return r}
+function desk(){const d=D[S.desk];$('deskT').textContent=d.t;const k=[];if((S.a.phone||'').trim().length>5)k.push(card(S.a,S.sent?S.st:'draft',true,s=>{S.st=s;save();render()}));S.s.forEach((x,i)=>k.push(card(x,x.st,false,s=>{S.s[i].st=s;save();desk()})));$('desk').replaceChildren(...k)}
+function render(){const d=D[S.desk];for(const k of['h1','sub','cap1','cap2','note','reset','by'])$(k).textContent=d[k];$('t1').textContent=d.cap1;$('t2').textContent=d.cap2;
+ $('langs').replaceChildren(...ls.map(l=>el('button',{type:'button',lang:l,textContent:L[l].n,ariaPressed:String(S.lang===l),onclick:()=>{S.lang=l;save();render()}})));
+ $('dl').replaceChildren(...['en','ru'].map(l=>el('button',{type:'button',textContent:L[l].n,ariaPressed:String(S.desk===l),onclick:()=>{S.desk=l;save();render()}})));form();desk()}
+const tab=n=>{$('sec1').classList.toggle('off',n!==1);$('sec2').classList.toggle('off',n!==2);$('t1').ariaPressed=String(n===1);$('t2').ariaPressed=String(n===2)};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('reset').onclick=()=>{S=fresh();save();render();tab(1)};render();
+</script>
+</body>
+</html>
