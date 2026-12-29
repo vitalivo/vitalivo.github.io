@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Orders in, no retyping: working example</title>
+<style>
+:root{--ink:#1b1d33;--soft:#5d6079;--line:#d9dbe6;--page:#f3f4f8;--card:#fff;--stamp:#3a3a94;--mark:#ffe766;--bad:#b3261e;--badbg:#fdeceb;--ok:#1c6b45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI","Noto Sans Hebrew","Noto Sans",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-top:26px}
+h1{font-size:clamp(25px,3.4vw,36px);line-height:1.18;margin:0;max-width:20em;font-weight:700}
+.sub{color:var(--soft);margin:8px 0 0;max-width:46em}
+.langs{display:flex;gap:4px;flex:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.langs button{border:1px solid var(--line);background:var(--card);padding:6px 11px;border-radius:6px;min-height:40px}
+.langs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;padding-top:22px;padding-bottom:10px;align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:18px;margin:0 0 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 12px;min-height:40px}
+.tabs button[aria-pressed=true]{border-color:var(--stamp);color:var(--stamp);font-weight:600}
+.from{color:var(--soft);font-size:14px;margin:0 0 6px;overflow-wrap:anywhere}
+.msg{white-space:pre-wrap;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:210px;overflow-wrap:anywhere;margin:0}
+.msg mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.msg mark.on{background:var(--stamp);color:#fff}
+.msg mark.no{background:var(--badbg);box-shadow:inset 0 -2px var(--bad)}
+textarea{width:100%;min-height:210px;border:1px solid var(--stamp);border-radius:8px;padding:12px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 15px;min-height:44px}
+.btn.main{background:var(--stamp);border-color:var(--stamp);color:#fff;font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 12px}
+dt{color:var(--soft)}dd{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:14px;color:var(--soft);text-align:start;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.warn td{background:var(--badbg)}
+td input{width:76px;border:1px solid var(--line);border-radius:6px;padding:6px;min-height:38px;background:#fff}
+td select{max-width:220px;border:1px solid var(--bad);border-radius:6px;padding:6px;min-height:38px;background:#fff}
+.flag{display:block;color:var(--bad);font-size:14px}
+.good{color:var(--ok);font-size:14px}
+small{color:var(--soft);margin-inline-end:8px}
+.num{white-space:nowrap}
+.state{margin:12px 0 0;font-weight:600}
+.state.bad{color:var(--bad)}.state.ok{color:var(--ok)}
+.full{grid-column:1/-1}
+.empty{color:var(--soft);margin:0}
+.foot{color:var(--soft);font-size:15px;padding-top:8px;padding-bottom:30px}
+.foot p{margin:0 0 6px;max-width:60em}.foot a{color:var(--stamp)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}header{flex-direction:column}.wrap{padding-inline:14px}section{padding:14px}.msg{min-height:0}
+thead{display:none}table,tbody{display:block}tr{display:block;padding:10px;border-bottom:1px solid var(--line)}tr.warn{background:var(--badbg);border-radius:8px;margin:6px 0}
+td,tr.warn td{display:flex;justify-content:space-between;align-items:center;gap:14px;border:0;padding:4px 0;background:none}td[data-l]::before{content:attr(data-l);color:var(--soft);font-size:15px}
+tr td:first-child,tr.warn td:first-child{display:block;font-weight:600}td:first-child .flag,td:first-child .good,td:first-child .btn,td:first-child small{font-weight:400}td:first-child .btn{margin-top:6px}tr td:empty,tr.warn td:empty{display:none}td select{max-width:100%;width:100%}tr.sum td:first-child{display:none}}
+</style>
+</head>
+<body>
+<header class="wrap"><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div><div class="langs" id="langs"></div></header>
+<main class="wrap">
+<section><h2 id="t1"></h2><div class="tabs" id="tabs"></div><p class="from" id="from"></p><div id="src"></div><div class="row" id="srcbtn"></div></section>
+<section><h2 id="t2"></h2><div id="order"></div></section>
+<section class="full"><h2 id="t3"></h2><div id="done"></div></section>
+<section class="full"><h2 id="t4"></h2><p class="sub" id="s4" style="margin:0 0 10px"></p><div id="match"></div></section>
+</main>
+<footer class="wrap foot"><p id="note"></p><p><span id="by"></span> <a href="https://vitalivo.dev/">vitalivo.dev</a></p></footer>
+<script>
+'use strict';
+// Каталог: семейство товара и вариант. Нет варианта в тексте, значит, надо спросить человека.
+const FAM={
+ valve:{re:/ball valves?|valves?|ברז(?:ים|י)?(?: כדורי(?:ים)?)?|(?:шаров\S* )?кран\S*(?: шаров\S*)?/i,n:{en:'Ball valve',he:'ברז כדורי',ru:'Кран шаровой'}},
+ pipe:{re:/pex pipes?|pipes?|צינור(?:ות)?(?: pex| פקס)?|труб\S*(?: pex)?/i,n:{en:'PEX pipe',he:'צינור PEX',ru:'Труба PEX'}},
+ breaker:{re:/(?:circuit )?breakers?|מא["״]?זים|מא["״]?ז|автомат\S*/i,n:{en:'Circuit breaker',he:'מא"ז',ru:'Автомат'}},
+ tape:{re:/(?:insulation |electrical )?tapes?|סרט(?:י)?(?: בידוד)?|изолент\S*/i,n:{en:'Insulation tape',he:'סרט בידוד',ru:'Изолента'}},
+ drill:{re:/drill bits?|מקדח(?:ים)?|св[её]рл\S*/i,n:{en:'Drill bit',he:'מקדח',ru:'Сверло'}}
+};
+const BLACK=/black|שחור(?:ים)?|ч[её]рн\S*/i,WHITE=/white|לב(?:ן|נים)|бел\S*/i;
+const CAT=[
+ ['BV-012','valve','1/2"',/1\/2\s*["״]?/,18.5,240],['BV-034','valve','3/4"',/3\/4\s*["״]?/,24,60],
+ ['PX-016','pipe','16 mm',/16\s*(?:mm|מ["״]?מ|мм)/i,3.2,1500],['PX-020','pipe','20 mm',/20\s*(?:mm|מ["״]?מ|мм)/i,4.6,900],
+ ['CB-016','breaker','16A',/16\s*(?:a(?![a-z])|אמפר|а(?![а-я]))/i,21,130],['CB-025','breaker','25A',/25\s*(?:a(?![a-z])|אמפר|а(?![а-я]))/i,23.5,85],
+ ['TP-BLK','tape',{en:'black',he:'שחור',ru:'чёрная'},BLACK,4.9,600],['TP-WHT','tape',{en:'white',he:'לבן',ru:'белая'},WHITE,4.9,310],
+ ['DR-006','drill','6 mm',/6\s*(?:mm|מ["״]?מ|мм)/i,7.4,95],['DR-008','drill','8 mm',/8\s*(?:mm|מ["״]?מ|мм)/i,8.8,70]
+].map(([sku,fam,v,re,price,stock])=>({sku,fam,v,re,price,stock}));
+const CUST=[
+ {id:'C-104',re:/orion|אוריון|орион/i,n:{en:'Orion Installations',he:'אוריון התקנות',ru:'Орион Монтаж'}},
+ {id:'C-117',re:/delta|דלתא|дельта/i,n:{en:'Delta Service',he:'דלתא שירות',ru:'Дельта Сервис'}}
+];
+const T={
+ he:{cur:'₪',h1:'ההזמנה מגיעה במייל או בוואטסאפ, ונכנסת למערכת בלי הקלדה',sub:'בחרו הודעה או כתבו הזמנה משלכם. מה שלא ברור מסומן באדום ומחכה לאדם.',t1:'מה הלקוח שלח',t2:'מה המערכת הבינה',t3:'נכנס למערכת',t4:'הזמנה, תעודת משלוח וחשבונית',s4:'שנו מספר ותראו את ההפרש מיד.',
+  edit:'לכתוב הזמנה משלי',read:'לקרוא את ההזמנה',back:'לחזור לדוגמה',cust:'לקוח',date:'אספקה',newc:'לקוח לא מוכר, צריך לבדוק',nod:'לא צוין',item:'פריט',qty:'כמות',price:'מחיר',total:'סה"כ',choose:'בחרו פריט',
+  amb:'לא צוינה מידה',unk:'הפריט לא נמצא בקטלוג',noq:'לא צוינה כמות',stock:n=>`במלאי רק ${n}`,pr:(a,b)=>`הלקוח כתב ${a}, במחירון ${b}`,fine:'תקין',left:n=>n===1?'נשארה שורה אחת לבדיקה':`נשארו ${n} שורות לבדיקה`,ready:'אפשר לאשר',dup:'הזמנה זהה מאותו לקוח כבר נכנסה. זו כפילות?',in:n=>`ההזמנה נכנסה: ${n}`,again:'ואם הלקוח ישלח שוב?',ok:'לאשר ולהכניס למערכת',okdup:'לא כפילות, להכניס',csv:'להוריד קובץ לאקסל',none:'עוד אין הזמנות. אשרו את ההזמנה למעלה.',lines:'שורות',num:'מספר',nothing:'לא מצאתי פריטים בטקסט. כתבו כמות ושם פריט בכל שורה.',seen:'בדקתי, זה בסדר',
+  ord:'הוזמן',del:'סופק',inv:'חויב',diff:'הפרש',mok:'תואם',more:s=>`חויבתם ביותר: ${s}`,less:s=>`חויבתם בפחות: ${s}`,sum:s=>`בחשבונית הזו יש חיוב יתר של ${s}`,sumok:'אין חיוב יתר',
+  note:'זו דוגמה: הלקוחות, הפריטים והמחירים מומצאים, והטקסט נקרא כאן לפי כללים פשוטים בתוך הדף. בעבודה אמיתית בינה מלאכותית קוראת את המיילים והקבצים, והשורות נכנסות למערכת שלכם.',by:'נבנה על ידי ויטלי וולושין,',
+  tabs:['מייל','וואטסאפ','טבלה מ-PDF'],msgs:[['orders@orion.example',"שלום,\nנא לספק עד 07.01:\n40 ברזים כדוריים 1/2\"\n25 מא\"ז 16 אמפר\n300 מטר צינור PEX 16 מ\"מ\n\nתודה, אוריון התקנות"],['דלתא שירות',"היי, צריך דחוף ליום 05.01\n80 ברזים 3/4\"\nסרט בידוד שחור 50 יח' במחיר 4.20\nמקדחים 20 יח'\nדלתא"],['PDF, עמוד 1',"נובה פרויקטים  הזמנת רכש 5518\nPX-020  צינור PEX 20 מ\"מ  200\nCB-025  מא\"ז 25 אמפר  30\nמחבר זווית 20 מ\"מ  60\nאספקה 12.01"]]},
+ en:{cur:'$',h1:'Orders arrive by email or WhatsApp and land in your system, no retyping',sub:'Pick a message or write your own order. Anything unclear is marked in red and waits for a person.',t1:'What the customer sent',t2:'What the system understood',t3:'Entered into the system',t4:'Order, delivery note and invoice',s4:'Change a number and see the difference right away.',
+  edit:'Write my own order',read:'Read the order',back:'Back to the example',cust:'Customer',date:'Delivery',newc:'Unknown customer, please check',nod:'Not stated',item:'Item',qty:'Quantity',price:'Price',total:'Total',choose:'Choose an item',
+  amb:'Size is missing',unk:'Not in the catalogue',noq:'Quantity is missing',stock:n=>`Only ${n} in stock`,pr:(a,b)=>`Customer wrote ${a}, price list says ${b}`,fine:'OK',left:n=>n===1?'1 line left to check':`${n} lines left to check`,ready:'Ready to approve',dup:'The same order from this customer is already in. Is it a duplicate?',in:n=>`Order entered: ${n}`,again:'What if they send it again?',ok:'Approve and enter',okdup:'Not a duplicate, enter it',csv:'Download for Excel',none:'No orders yet. Approve the one above.',lines:'Lines',num:'Number',nothing:'No items found in the text. Write a quantity and an item name on each line.',seen:'Checked, it is fine',
+  ord:'Ordered',del:'Delivered',inv:'Invoiced',diff:'Difference',mok:'Match',more:s=>`Overcharged by ${s}`,less:s=>`Undercharged by ${s}`,sum:s=>`This invoice overcharges you by ${s}`,sumok:'No overcharge',
+  note:'This is an example: customers, items and prices are made up, and the page reads the text with simple rules. In real work AI reads the emails and files, and the lines go into your own system.',by:'Built by Vitaliy Voloshyn,',
+  tabs:['Email','WhatsApp','Table from PDF'],msgs:[['orders@orion.example',"Hello,\nPlease deliver by 07.01:\n40 ball valves 1/2\"\n25 circuit breakers 16A\n300 m PEX pipe 16 mm\n\nThanks, Orion Installations"],['Delta Service',"Hi, need this urgently for 05.01\n80 valves 3/4\"\ninsulation tape black 50 pcs at 4.20\ndrill bits 20 pcs\nDelta"],['PDF, page 1',"Nova Projects  purchase order 5518\nPX-020  PEX pipe 20 mm  200\nCB-025  circuit breaker 25A  30\nelbow fitting 20 mm  60\ndelivery 12.01"]]},
+ ru:{cur:'₪',h1:'Заказ приходит на почту или в WhatsApp и сам попадает в систему',sub:'Выберите сообщение или напишите свой заказ. Всё неясное отмечено красным и ждёт человека.',t1:'Что прислал клиент',t2:'Что поняла система',t3:'Занесено в систему',t4:'Заказ, накладная и счёт',s4:'Поменяйте число и сразу увидите разницу.',
+  edit:'Написать свой заказ',read:'Прочитать заказ',back:'Вернуться к примеру',cust:'Клиент',date:'Доставка',newc:'Незнакомый клиент, проверьте',nod:'Не указана',item:'Товар',qty:'Количество',price:'Цена',total:'Сумма',choose:'Выберите товар',
+  amb:'Не указан размер',unk:'Товара нет в каталоге',noq:'Не указано количество',stock:n=>`На складе только ${n}`,pr:(a,b)=>`Клиент написал ${a}, в прайсе ${b}`,fine:'В порядке',left:n=>`Осталось проверить строк: ${n}`,ready:'Можно подтверждать',dup:'Такой же заказ от этого клиента уже занесён. Это повтор?',in:n=>`Заказ занесён: ${n}`,again:'А если пришлют ещё раз?',ok:'Подтвердить и занести',okdup:'Не повтор, занести',csv:'Скачать для Excel',none:'Заказов пока нет. Подтвердите заказ выше.',lines:'Строк',num:'Номер',nothing:'Товаров в тексте не нашлось. Пишите количество и название товара в каждой строке.',seen:'Проверено, всё верно',
+  ord:'Заказано',del:'Привезли',inv:'В счёте',diff:'Разница',mok:'Совпадает',more:s=>`Лишнее в счёте: ${s}`,less:s=>`В счёте меньше на ${s}`,sum:s=>`В этом счёте лишних ${s}`,sumok:'Лишнего в счёте нет',
+  note:'Это пример: клиенты, товары и цены вымышлены, а текст здесь читают простые правила прямо на странице. В настоящей работе письма и файлы читает ИИ, а строки попадают в вашу систему.',by:'Разработал Виталий Волошин,',
+  tabs:['Почта','WhatsApp','Таблица из PDF'],msgs:[['orders@orion.example',"Здравствуйте,\nпросим привезти до 07.01:\n40 кранов шаровых 1/2\"\n25 автоматов 16А\n300 м трубы PEX 16 мм\n\nСпасибо, Орион Монтаж"],['Дельта Сервис',"Привет, срочно нужно на 05.01\n80 кранов 3/4\"\nизолента чёрная 50 шт по 4.20\nсвёрла 20 шт\nДельта"],['PDF, страница 1',"Нова Проекты  заказ 5518\nPX-020  труба PEX 20 мм  200\nCB-025  автомат 25А  30\nуголок 20 мм  60\nдоставка 12.01"]]}
+};
+const $=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p)a in e&&a!=='list'?e[a]=p[a]:e.setAttribute(a,p[a]);e.append(...k);return e};
+const nl=(navigator.language||'en').slice(0,2);
+const S={lang:nl==='he'||nl==='iw'?'he':['ru','uk'].includes(nl)?'ru':'en',tab:0,edit:false,text:null,o:null,done:[],on:-1,inv:[[40,40,40,18.5,18.5],[25,20,25,21,21],[300,300,300,3.2,3.6]]};
+const q=new URLSearchParams(location.search).get('lang');if(T[q])S.lang=q;
+const t=()=>T[S.lang];
+const money=n=>t().cur+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MM={he:'מ"מ',ru:'мм',en:'mm'};
+const vname=c=>typeof c.v==='string'?c.v.replace('mm',MM[S.lang]):c.v[S.lang];
+const name=c=>FAM[c.fam].n[S.lang]+' '+vname(c);
+const num=s=>parseFloat(s.replace(',','.'));
+function parse(text){
+ const o={cust:CUST.find(c=>c.re.test(text))||null,date:null,rows:[]};let at=0;
+ for(const line of text.split('\n')){
+  const start=at;at+=line.length+1;
+  const d=line.match(/(?<!\d)(\d{1,2})\.(\d{1,2})(?!\d)(?![^\n]*(?:pcs|יח|шт))/);
+  if(d&&+d[1]<=31&&+d[2]<=12&&!Object.values(FAM).some(f=>f.re.test(line))){o.date=o.date||d[0].padStart(5,'0');continue}
+  let rest=line,sku=CAT.find(c=>line.toUpperCase().includes(c.sku)),fam=sku?sku.fam:null,item=sku||null,cands=null;
+  if(sku)rest=rest.replace(new RegExp(sku.sku,'i'),' ');
+  let p=null;const pm=rest.match(/(?:במחיר|(?<![a-z])at|@|(?<![а-яё])по)\s*[$₪]?\s*(\d+(?:[.,]\d+)?)/i);
+  if(pm){p=num(pm[1]);rest=rest.replace(pm[0],' ')}
+  if(!fam)fam=Object.keys(FAM).find(k=>FAM[k].re.test(rest))||null;
+  if(fam){
+   rest=rest.replace(FAM[fam].re,' ');
+   // Размер ищем с конца строки: первое число чаще всего количество.
+   for(const c of CAT.filter(c=>c.fam===fam)){const g=[...rest.matchAll(new RegExp(c.re.source,'gi'))].filter(m=>!/\d/.test(rest[m.index-1]||''));if(g.length&&(!item||item===c)){item=c;const m=g[g.length-1];rest=rest.slice(0,m.index)+' '+rest.slice(m.index+m[0].length);break}}
+   if(!item)cands=CAT.filter(c=>c.fam===fam);
+  }
+  const free=rest.replace(/\d+\s*(?:mm|מ["״]?מ|мм)(?=\s|$)/gi,' ');
+  const n=free.match(/(?<![\d.\/])(\d+)(?![\d.\/])/);
+  if(!fam&&!(n&&/\p{L}{3}/u.test(free)&&line.trim().length<60&&/(\s{2,}\d+\s*$)|^\s*\d+\s+\p{L}|\d+\s*(pcs|יח|шт)/u.test(line)&&!/order|הזמנ|заказ/i.test(line)))continue;
+  const lead=line.length-line.trimStart().length;
+  o.rows.push({raw:line.trim(),s:start+lead,e:start+line.trimEnd().length,item,cands,qty:n?+n[1]:null,p,seen:false});
+ }
+ return o;
+}
+function issues(r){const x=[];
+ if(!r.item)x.push([r.cands?t().amb:t().unk,true]);
+ if(!r.qty)x.push([t().noq,true]);
+ if(r.item&&r.qty>r.item.stock)x.push([t().stock(r.item.stock),false]);
+ if(r.item&&r.p!=null&&Math.abs(r.p-r.item.price)>.004)x.push([t().pr(money(r.p),money(r.item.price)),false]);
+ return x}
+const open=r=>issues(r).some(([,hard])=>hard||!r.seen);
+const sign=o=>(o.cust?o.cust.id:'?')+'|'+o.rows.map(r=>(r.item?r.item.sku:r.raw)+'x'+r.qty).sort().join(',');
+const cur=()=>S.text??t().msgs[S.tab][1];
+function load(){S.o=parse(cur());S.on=-1}
+function mark(i){S.on=i;document.querySelectorAll('.msg mark').forEach(m=>m.classList.toggle('on',+m.dataset.i===i))}
+function drawSrc(){
+ const box=$('src'),b=$('srcbtn');box.replaceChildren();b.replaceChildren();
+ $('from').textContent=S.text==null?t().msgs[S.tab][0]:'';
+ if(S.edit){const a=el('textarea',{value:cur(),id:'ta'});a.setAttribute('aria-label',t().t1);a.dir='auto';box.append(a);
+  b.append(el('button',{className:'btn main',textContent:t().read,onclick(){S.text=a.value;S.edit=false;load();draw()}}),el('button',{className:'btn',textContent:t().back,onclick(){S.text=null;S.edit=false;load();draw()}}));return}
+ const m=el('p',{className:'msg'}),x=cur();m.dir='auto';let k=0;
+ S.o.rows.forEach((r,i)=>{m.append(x.slice(k,r.s));const h=el('mark',{textContent:x.slice(r.s,r.e)});h.dataset.i=i;if(open(r))h.className='no';m.append(h);k=r.e});
+ m.append(x.slice(k));box.append(m);
+ b.append(el('button',{className:'btn',textContent:t().edit,onclick(){S.edit=true;draw();$('ta').focus()}}));
+ if(S.text!=null)b.append(el('button',{className:'btn',textContent:t().back,onclick(){S.text=null;load();draw()}}));
+}
+function drawOrder(){
+ const o=S.o,b=$('order');b.replaceChildren();
+ if(!o.rows.length){b.append(el('p',{className:'empty',textContent:t().nothing}));return}
+ b.append(el('dl',{},el('dt',{textContent:t().cust}),el('dd',{},o.cust?o.cust.n[S.lang]+', '+o.cust.id:el('span',{className:'flag',textContent:t().newc})),el('dt',{textContent:t().date}),el('dd',{textContent:o.date||t().nod})));
+ const tb=el('tbody');
+ o.rows.forEach((r,i)=>{
+  const is=issues(r),bad=open(r),c1=el('td');
+  if(r.item)c1.append(el('div',{textContent:name(r.item)}),el('small',{textContent:r.item.sku}));
+  else{const s=el('select',{onchange(){r.item=CAT.find(c=>c.sku===s.value)||null;o.no=null;draw()}},el('option',{value:'',textContent:t().choose}),...(r.cands||CAT).map(c=>el('option',{value:c.sku,textContent:name(c)})));s.setAttribute('aria-label',t().item);c1.append(el('div',{textContent:r.raw}),s)}
+  is.forEach(([x])=>c1.append(el('span',{className:r.seen&&!bad?'good':'flag',textContent:x})));
+  if(!is.length)c1.append(el('span',{className:'good',textContent:t().fine}));
+  else if(bad&&!is.some(([,h])=>h))c1.append(el('button',{className:'btn',textContent:t().seen,onclick(){r.seen=true;draw()}}));
+  const qi=el('input',{type:'number',min:1,value:r.qty??'',onchange(){r.qty=Math.max(0,Math.round(+qi.value))||null;o.no=null;draw()}});qi.setAttribute('aria-label',t().qty);
+  const pr=r.item?r.item.price:null;
+  tb.append(el('tr',{className:bad?'warn':'',onmouseenter:()=>mark(i),onmouseleave:()=>mark(-1)},c1,el('td',{},qi),el('td',{className:'num',textContent:pr==null?'':money(pr)}),el('td',{className:'num',textContent:pr==null||!r.qty?'':money(pr*r.qty)})));
+ });
+ const sum=o.rows.reduce((a,r)=>a+(r.item&&r.qty?r.item.price*r.qty:0),0);
+ tb.append(el('tr',{className:'sum'},el('td',{colSpan:3,textContent:t().total}),el('td',{className:'num'},el('b',{textContent:money(sum)}))));
+ b.append(el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...[t().item,t().qty,t().price,t().total].map(h=>el('th',{textContent:h})))),tb)));
+ if(o.no){b.append(el('p',{className:'state ok',textContent:t().in(o.no)}),el('div',{className:'row'},el('button',{className:'btn',textContent:t().again,onclick(){const k=o.rows;load();S.o.rows.forEach((r,i)=>{r.item=k[i].item;r.qty=k[i].qty;r.seen=true});draw()}})));return}
+ const left=o.rows.filter(open).length,dup=S.done.some(d=>d.sign===sign(o));
+ b.append(el('p',{className:'state '+(left||dup?'bad':'ok'),textContent:left?t().left(left):dup?t().dup:t().ready}));
+ b.append(el('div',{className:'row'},el('button',{className:'btn main',disabled:!!left,textContent:dup&&!left?t().okdup:t().ok,onclick(){o.no='SO-'+(1041+S.done.length);S.done.push({no:o.no,sign:sign(o),cust:o.cust?o.cust.id:null,who:o.cust,date:o.date,sum,rows:o.rows.map(r=>({sku:r.item.sku,qty:r.qty,price:r.item.price}))});draw()}})));
+}
+function drawDone(){
+ const b=$('done');b.replaceChildren();
+ if(!S.done.length){b.append(el('p',{className:'empty',textContent:t().none}));return}
+ b.append(el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...[t().num,t().cust,t().date,t().lines,t().total].map(h=>el('th',{textContent:h})))),el('tbody',{},...S.done.map(d=>el('tr',{},el('td',{textContent:d.no}),el('td',{textContent:d.who?d.who.n[S.lang]:t().newc}),el('td',{textContent:d.date||t().nod}),el('td',{textContent:d.rows.length}),el('td',{className:'num',textContent:money(d.sum)})))))),
+ el('div',{className:'row'},el('button',{className:'btn',textContent:t().csv,onclick(){
+  const l=[['order','customer','delivery','sku','qty','price']];S.done.forEach(d=>d.rows.forEach(r=>l.push([d.no,d.cust||'',d.date||'',r.sku,r.qty,r.price])));
+  const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff'+l.map(x=>x.join(',')).join('\r\n')],{type:'text/csv'})),download:'orders.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}})));
+}
+function drawMatch(){
+ const b=$('match');b.replaceChildren();const its=['BV-012','CB-016','PX-016'].map(s=>CAT.find(c=>c.sku===s)),tb=el('tbody');let over=0;
+ S.inv.forEach((r,i)=>{const [o,d,v,po,pi]=r,diff=v*pi-Math.min(d,o)*po;if(diff>.004)over+=diff;
+  const inp=(k,l)=>{const x=el('input',{type:'number',min:0,step:k===4?.1:1,value:r[k],onchange(){r[k]=Math.max(0,+x.value||0);drawMatch();lab()}});x.setAttribute('aria-label',l+', '+name(its[i]));return el('td',{},x)};
+  tb.append(el('tr',{className:Math.abs(diff)>.004?'warn':''},el('td',{textContent:name(its[i])}),el('td',{className:'num',textContent:o+' × '+money(po)}),inp(1,t().del),inp(2,t().inv),inp(4,t().price),el('td',{},el('span',{className:Math.abs(diff)>.004?'flag':'good',textContent:diff>.004?t().more(money(diff)):diff<-.004?t().less(money(-diff)):t().mok}))))});
+ b.append(el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...[t().item,t().ord,t().del,t().inv,t().price,t().diff].map(h=>el('th',{textContent:h})))),tb)),el('p',{className:'state '+(over?'bad':'ok'),textContent:over?t().sum(money(over)):t().sumok}));
+}
+// На телефоне таблица превращается в карточки, подпись берём из шапки.
+function lab(){document.querySelectorAll('table').forEach(g=>{const h=[...g.querySelectorAll('th')].map(x=>x.textContent);g.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>{if(r.classList.contains('sum')){if(i)c.dataset.l=h[h.length-1]}else if(i)c.dataset.l=h[i]}))})}
+function draw(){
+ document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='he'?'rtl':'ltr';
+ for(const k of['h1','sub','t1','t2','t3','t4','s4','note','by'])$(k).textContent=t()[k];
+ $('langs').replaceChildren(...[['he','עברית'],['en','English'],['ru','Русский']].map(([k,n])=>{const b=el('button',{textContent:n,onclick(){S.lang=k;S.text=null;S.edit=false;load();draw()}});b.setAttribute('aria-pressed',S.lang===k);return b}));
+ $('tabs').replaceChildren(...t().tabs.map((n,i)=>{const b=el('button',{textContent:n,onclick(){S.tab=i;S.text=null;S.edit=false;load();draw()}});b.setAttribute('aria-pressed',S.tab===i&&S.text==null);return b}));
+ drawSrc();drawOrder();drawDone();drawMatch();lab();
+}
+load();draw();
+</script>
+</body>
+</html>
