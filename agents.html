@@ -33,7 +33,7 @@
 <li><b>A round of work ends with a check script, not with the word done.</b> If a source was not looked at in time, the script fails the round and names it.</li>
 <li><b>A watchdog outside the agent.</b> An agent that hangs cannot report it. A separate program checks the git history every five minutes and writes to me after 50 minutes of silence.</li>
 <li><b>Every failure becomes a rule and a check.</b> One source was in the rules but missing from the check, and nobody looked at it for ten days. The fix was not a longer prompt. The source now has a time limit in the script.</li>
-<li><b>Plain code where a model is not needed.</b> A Python program goes through 124 sources every ten minutes, scores what it finds by rules and raises an alarm when a source goes silent.</li>
+<li><b>Plain code where a model is not needed.</b> A Python program runs every ten minutes, watches 111 sources, scores what it finds by rules and raises an alarm when a source goes silent.</li>
 </ul>
 </div><h2>What stays with me</h2><div class="card">
 <p>What to build, the final review, messages to people, prices and promises. Files with secrets are closed to the agents.</p>
