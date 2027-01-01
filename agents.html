@@ -8,11 +8,11 @@
 <h1>How I build with agents</h1><p class="lead">For more than 20 years I have run operations and teams of 40+ people. I lead agents the same way: a narrow task, strict limits, a check, and one person who answers for the result. That person is me. Here are three builds, and then the setup I use every day.</p>
 <div class="contacts"><a href="https://vitalivo.dev">vitalivo.dev</a><a href="https://github.com/vitalivo">github.com/vitalivo</a><a href="https://www.linkedin.com/in/vitaliy-voloshyn">LinkedIn</a><a href="mailto:vitalivo@gmail.com">vitalivo@gmail.com</a></div></div></header>
 <div class="wrap">
-<h2>1. Security first: a CRM for guest records</h2><div class="card">
+<h2>1. Security first: a CRM for customer records</h2><div class="card">
 <p>In development, on made-up data only. FastAPI, PostgreSQL, Docker. Protection came before features, because this system will hold names and phone numbers.</p>
 <ul>
 <li>Every device has its own certificate. A password alone does not open the CRM.</li>
-<li>Each part sees only what it needs. The part that accepts leads from websites can drop them into a box and cannot read guest records.</li>
+<li>Each part sees only what it needs. The part that accepts leads from websites can drop them into a box and cannot read customer records.</li>
 <li>Access rules live inside the database, and so does the journal. The application has no right to change or delete its lines.</li>
 <li>Backups are encrypted, and the key is not on the server. A full restore is part of the tests.</li>
 </ul>
